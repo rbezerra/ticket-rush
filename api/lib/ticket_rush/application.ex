@@ -12,6 +12,12 @@ defmodule TicketRush.Application do
       TicketRush.Repo,
       {DNSCluster, query: Application.get_env(:ticket_rush, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: TicketRush.PubSub},
+      {Registry, keys: :unique, name: TicketRush.ArbiterRegistry},
+      {DynamicSupervisor,
+       strategy: :one_for_one,
+       name: TicketRush.Reservations.ArbiterSupervisor.Dyn,
+       max_restarts: 20,
+       max_seconds: 5},
       # Start a worker by calling: TicketRush.Worker.start_link(arg)
       # {TicketRush.Worker, arg},
       # Start to serve requests, typically the last entry
